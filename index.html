@@ -4,23 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Revenue Calculator</title>
-    <!-- Chart.js for the graph -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg-body: #f4f5f7;
             --bg-card: #ffffff;
             --text-main: #111827;
             --text-muted: #6b7280;
-            --primary: #2563eb; /* Blue primary instead of orange */
+            --primary: #2563eb; 
             --primary-hover: #1d4ed8;
             --border-radius: 12px;
+            --border-color: #e5e7eb;
         }
 
-        * { box-sizing: border-box; }
-
-        html {
-            scrollbar-gutter: stable;
+        * { 
+            box-sizing: border-box; 
         }
 
         body {
@@ -30,216 +27,208 @@
             margin: 0;
             padding: 60px 20px 40px;
             line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
 
         .container { 
-            max-width: 900px; 
+            max-width: 960px; 
             margin: 0 auto; 
         }
 
+        /* Header */
         .header-section {
             display: flex;
-            flex-direction: column;
-            margin-bottom: 24px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
         }
 
         h1 {
-            font-family: Georgia, 'Times New Roman', Times, serif;
-            font-size: 24px;
-            font-weight: 400;
-            letter-spacing: -0.025em;
-            margin: 0 0 8px 0;
-            color: #344257;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-main);
         }
 
-        .subtitle {
-            color: var(--text-muted);
+        select.currency-dropdown {
             font-size: 14px;
-            margin-bottom: 16px;
-        }
-
-        .currency-toggle {
-            display: inline-flex;
-            background: #e5e7eb;
-            padding: 4px;
-            border-radius: 8px;
-            gap: 4px;
-            width: max-content;
-            margin-bottom: 32px;
-        }
-
-        .currency-toggle button {
-            background: transparent;
-            color: var(--text-muted);
-            font-weight: 500;
-            padding: 8px 16px;
-            min-width: auto;
+            padding: 8px 32px 8px 12px;
+            border: 1px solid var(--border-color);
             border-radius: 6px;
-            box-shadow: none;
-            transition: all 0.2s ease;
-        }
-
-        .currency-toggle button.active {
-            background: #fff;
+            background-color: var(--bg-card);
             color: var(--text-main);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            font-weight: 500;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            outline: none;
         }
 
-        .currency-toggle button:hover:not(.active) {
-            color: var(--text-main);
+        select.currency-dropdown:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
         }
 
-        .controls {
+        /* Layout */
+        .dashboard {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 40px;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .header-section { flex-direction: column; align-items: flex-start; gap: 16px; }
+        }
+
+        /* Left Column: Controls */
+        .controls-card {
             background: var(--bg-card);
             padding: 24px;
-            border-radius: 16px;
+            border-radius: var(--border-radius);
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
         }
 
         .control-group {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
         }
 
-        .control-group label {
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-header label {
             font-size: 14px;
-            font-weight: 600;
-            color: #344257;
-        }
-
-        .help-text {
-            font-size: 12px;
-            color: #9ca3af;
-            margin-top: 4px;
+            font-weight: 500;
+            color: var(--text-muted);
         }
 
         .input-wrapper {
             position: relative;
-            display: flex;
-            align-items: center;
-            width: 100%;
+            width: 120px;
         }
 
-        .prefix {
+        .input-wrapper span {
             position: absolute;
             left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
             color: var(--text-muted);
-            font-weight: 500;
+            font-size: 14px;
         }
 
-        input, select, button {
-            font-size: 16px;
-            border: 1px solid transparent;
-            border-radius: 8px;
+        .control-header input[type="text"],
+        .control-header input[type="number"] {
+            width: 120px;
+            font-size: 14px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #f9fafb;
+            color: var(--text-main);
+            font-weight: 500;
+            text-align: right;
             outline: none;
             transition: all 0.2s;
         }
 
-        input {
-            background: #f9fafb;
-            padding: 12px 16px;
-            color: var(--text-main);
-            font-weight: 500;
-            width: 100%;
+        .control-header input.has-prefix {
+            padding-left: 24px;
         }
 
-        input.has-prefix {
-            padding-left: 28px;
+        .control-header input:focus {
+            background: #fff;
+            border-color: var(--primary);
         }
 
-        input:focus { 
-            background: #fff; 
-            box-shadow: 0 0 0 2px var(--primary); 
-        }
-
-        /* Hide number input arrows for cleaner UI */
+        /* Hide number arrows */
         input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            outline: none;
         }
 
-        button {
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid var(--primary);
             cursor: pointer;
-            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
         }
 
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* Right Column: KPIs */
         .kpi-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 16px;
-            margin-bottom: 32px;
         }
 
         .kpi-card {
             background: var(--bg-card);
+            padding: 32px 24px;
             border-radius: var(--border-radius);
-            padding: 24px;
-            border-left: 4px solid var(--primary);
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
-        
-        .kpi-card.downloads { border-left-color: var(--primary); }
-        .kpi-card.revenue { border-left-color: #10b981; }
-        .kpi-card.per-hour { border-left-color: #8b5cf6; }
+
+        .kpi-card.highlight {
+            background: var(--text-main);
+            color: white;
+        }
+
+        .kpi-card.highlight .kpi-title {
+            color: #9ca3af;
+        }
+
+        .kpi-card.highlight .kpi-value {
+            color: white;
+        }
 
         .kpi-title {
             font-size: 14px;
-            font-weight: 600;
-            color: #344257;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-muted);
         }
 
         .kpi-value {
-            font-size: 28px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .kpi-value.revenue-val { color: #10b981; }
-        .kpi-value.per-hour-val { color: #8b5cf6; }
-
-        .chart-card {
-            background: var(--bg-card);
-            border-radius: var(--border-radius);
-            padding: 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            height: 400px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chart-card h2 {
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0 0 16px 0;
-            color: #111827;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            flex-grow: 1;
-            width: 100%;
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.1;
         }
 
         .hidden {
             display: none !important;
-        }
-
-        @media (max-width: 600px) {
-            body { padding: 40px 16px 20px; }
-            .controls { grid-template-columns: 1fr; padding: 16px; }
-            .kpi-container { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -247,73 +236,85 @@
 
     <div class="container">
         
-        <!-- Header -->
-        <div class="header-section">
+        <header class="header-section">
             <h1>Revenue & Hourly Yield Calculator</h1>
-            <div class="subtitle">Estimate project returns based on views and conversions</div>
-        </div>
+            <select id="currencySelect" class="currency-dropdown">
+                <option value="USD">USD ($)</option>
+                <option value="JPY">JPY (¥)</option>
+            </select>
+        </header>
 
-        <div class="currency-toggle">
-            <button id="btnUSD" class="active">USD ($)</button>
-            <button id="btnJPY">JPY (¥)</button>
-        </div>
-
-        <!-- Controls -->
-        <div class="controls">
-            <div class="control-group">
-                <label>Number of Views</label>
-                <input type="text" id="views" value="1.000.000">
-                <div class="help-text">Formatted with dot separators</div>
-            </div>
-
-            <div class="control-group">
-                <label>Conversion Rate (%)</label>
-                <input type="number" id="convRate" value="0.2" step="0.01">
-            </div>
-
-            <div class="control-group">
-                <label>LTV per Download</label>
-                <div class="input-wrapper">
-                    <span class="prefix" id="ltvPrefix">$</span>
-                    <input type="number" id="ltv" class="has-prefix" value="0.75" step="0.01">
+        <div class="dashboard">
+            
+            <!-- Left Column: Controls -->
+            <div class="controls-card">
+                
+                <div class="control-group">
+                    <div class="control-header">
+                        <label>Views</label>
+                        <input type="text" id="viewsInput" value="1.000.000">
+                    </div>
+                    <input type="range" id="viewsSlider" min="1000" max="10000000" step="1000" value="1000000">
                 </div>
-            </div>
 
-            <div class="control-group">
-                <label>Hours Worked</label>
-                <input type="number" id="hours" value="70" step="1">
-            </div>
-
-            <div class="control-group hidden" id="exchangeRateContainer">
-                <label>USD to JPY Exchange</label>
-                <div class="input-wrapper">
-                    <span class="prefix">¥</span>
-                    <input type="number" id="exchangeRate" class="has-prefix" value="155" step="1">
+                <div class="control-group">
+                    <div class="control-header">
+                        <label>Conversion Rate (%)</label>
+                        <input type="number" id="convInput" value="0.20" step="0.01">
+                    </div>
+                    <input type="range" id="convSlider" min="0.01" max="5.00" step="0.01" value="0.20">
                 </div>
-            </div>
-        </div>
 
-        <!-- KPIs -->
-        <div class="kpi-container">
-            <div class="kpi-card downloads">
-                <div class="kpi-title">Est. Downloads</div>
-                <div class="kpi-value" id="displayDownloads">0</div>
-            </div>
-            <div class="kpi-card revenue">
-                <div class="kpi-title">Total Revenue</div>
-                <div class="kpi-value revenue-val" id="displayRevenue">$0.00</div>
-            </div>
-            <div class="kpi-card per-hour">
-                <div class="kpi-title">Revenue / Hour</div>
-                <div class="kpi-value per-hour-val" id="displayPerHour">$0.00</div>
-            </div>
-        </div>
+                <div class="control-group">
+                    <div class="control-header">
+                        <label>LTV per Download</label>
+                        <div class="input-wrapper">
+                            <span id="ltvPrefix">$</span>
+                            <input type="number" id="ltvInput" class="has-prefix" value="0.75" step="0.01">
+                        </div>
+                    </div>
+                    <input type="range" id="ltvSlider" min="0.05" max="10.00" step="0.05" value="0.75">
+                </div>
 
-        <!-- Chart -->
-        <div class="chart-card">
-            <h2>Revenue Scaling Projection</h2>
-            <div class="chart-wrapper">
-                <canvas id="revenueChart"></canvas>
+                <div class="control-group">
+                    <div class="control-header">
+                        <label>Hours Worked</label>
+                        <input type="number" id="hoursInput" value="70" step="1">
+                    </div>
+                    <input type="range" id="hoursSlider" min="1" max="500" step="1" value="70">
+                </div>
+
+                <div class="control-group hidden" id="exchangeGroup">
+                    <div class="control-header">
+                        <label>USD to JPY Rate</label>
+                        <div class="input-wrapper">
+                            <span>¥</span>
+                            <input type="number" id="exchangeInput" class="has-prefix" value="155" step="1">
+                        </div>
+                    </div>
+                    <input type="range" id="exchangeSlider" min="100" max="200" step="1" value="155">
+                </div>
+
+            </div>
+
+            <!-- Right Column: KPIs -->
+            <div class="kpi-container">
+                
+                <div class="kpi-card">
+                    <div class="kpi-title">Estimated Downloads</div>
+                    <div class="kpi-value" id="valDownloads">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-title">Total Revenue</div>
+                    <div class="kpi-value" id="valRevenue">$0</div>
+                </div>
+
+                <div class="kpi-card highlight">
+                    <div class="kpi-title">Revenue per Hour</div>
+                    <div class="kpi-value" id="valPerHour">$0</div>
+                </div>
+
             </div>
         </div>
 
@@ -321,173 +322,114 @@
 
     <script>
         // DOM Elements
-        const inputs = {
-            views: document.getElementById('views'),
-            convRate: document.getElementById('convRate'),
-            ltv: document.getElementById('ltv'),
-            hours: document.getElementById('hours'),
-            exchangeRate: document.getElementById('exchangeRate')
-        };
-        
-        const displays = {
-            downloads: document.getElementById('displayDownloads'),
-            revenue: document.getElementById('displayRevenue'),
-            perHour: document.getElementById('displayPerHour')
-        };
-
-        const buttons = {
-            usd: document.getElementById('btnUSD'),
-            jpy: document.getElementById('btnJPY')
-        };
-        
-        const exchangeRateContainer = document.getElementById('exchangeRateContainer');
+        const currencySelect = document.getElementById('currencySelect');
+        const exchangeGroup = document.getElementById('exchangeGroup');
         const ltvPrefix = document.getElementById('ltvPrefix');
 
-        // State
-        let currentCurrency = 'USD';
-        let chartInstance = null;
-
-        // Custom Number Formatter (using dot as thousand separator)
-        const formatWithDots = (num) => {
-            return new Intl.NumberFormat('de-DE').format(Math.round(num));
+        const elements = {
+            views: { input: document.getElementById('viewsInput'), slider: document.getElementById('viewsSlider') },
+            conv: { input: document.getElementById('convInput'), slider: document.getElementById('convSlider') },
+            ltv: { input: document.getElementById('ltvInput'), slider: document.getElementById('ltvSlider') },
+            hours: { input: document.getElementById('hoursInput'), slider: document.getElementById('hoursSlider') },
+            exchange: { input: document.getElementById('exchangeInput'), slider: document.getElementById('exchangeSlider') }
         };
 
-        // Currency Formatter
+        const outputs = {
+            downloads: document.getElementById('valDownloads'),
+            revenue: document.getElementById('valRevenue'),
+            perHour: document.getElementById('valPerHour')
+        };
+
+        // Formatters
+        const formatDots = (num) => new Intl.NumberFormat('de-DE').format(Math.round(num));
         const formatCurrency = (amount) => {
-            if (currentCurrency === 'JPY') {
-                return new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }).format(amount);
-            }
-            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+            const isJPY = currencySelect.value === 'JPY';
+            return new Intl.NumberFormat(isJPY ? 'ja-JP' : 'en-US', { 
+                style: 'currency', 
+                currency: isJPY ? 'JPY' : 'USD',
+                maximumFractionDigits: isJPY ? 0 : 2
+            }).format(amount);
         };
 
-        // Format the views input live as user types
-        inputs.views.addEventListener('input', function(e) {
-            let rawValue = this.value.replace(/\D/g, '');
-            if (!rawValue) rawValue = '0';
-            this.value = formatWithDots(parseInt(rawValue, 10));
-            calculate();
-        });
-
-        // Add event listeners to all other inputs
-        ['convRate', 'ltv', 'hours', 'exchangeRate'].forEach(id => {
-            inputs[id].addEventListener('input', calculate);
-        });
-
-        // Currency Toggles
-        buttons.usd.addEventListener('click', () => setCurrency('USD'));
-        buttons.jpy.addEventListener('click', () => setCurrency('JPY'));
-
-        function setCurrency(currency) {
-            currentCurrency = currency;
-            
-            if (currency === 'USD') {
-                buttons.usd.classList.add('active');
-                buttons.jpy.classList.remove('active');
-                exchangeRateContainer.classList.add('hidden');
-                ltvPrefix.textContent = '$';
-            } else {
-                buttons.jpy.classList.add('active');
-                buttons.usd.classList.remove('active');
-                exchangeRateContainer.classList.remove('hidden');
-                ltvPrefix.textContent = '¥';
-            }
-            calculate();
-        }
-
-        function calculate() {
-            // Get values
-            const viewsRaw = parseInt(inputs.views.value.replace(/\D/g, ''), 10) || 0;
-            const convRate = parseFloat(inputs.convRate.value) || 0;
-            const ltv = parseFloat(inputs.ltv.value) || 0;
-            const hours = parseFloat(inputs.hours.value) || 1; 
-            const exRate = parseFloat(inputs.exchangeRate.value) || 155;
-
-            // Math
-            const downloads = Math.floor(viewsRaw * (convRate / 100));
-            let totalRevenue = downloads * ltv;
-            
-            if (currentCurrency === 'JPY') {
-                totalRevenue = totalRevenue * exRate;
-            }
-
-            const revenuePerHour = totalRevenue / hours;
-
-            // Update DOM KPIs
-            displays.downloads.innerText = formatWithDots(downloads);
-            displays.revenue.innerText = formatCurrency(totalRevenue);
-            displays.perHour.innerText = formatCurrency(revenuePerHour) + ' / hr';
-
-            // Update Chart
-            updateChart(viewsRaw, convRate, ltv, exRate);
-        }
-
-        function updateChart(baseViews, convRate, ltv, exRate) {
-            const ctx = document.getElementById('revenueChart').getContext('2d');
-            
-            // Create data points (25%, 50%, 100%, 150%, 200% of current views)
-            const viewMultipliers = [0.25, 0.5, 1, 1.5, 2];
-            const labels = [];
-            const data = [];
-
-            viewMultipliers.forEach(mult => {
-                const stepViews = Math.round(baseViews * mult);
-                labels.push(formatWithDots(stepViews) + ' views');
-                
-                let stepRev = Math.floor(stepViews * (convRate / 100)) * ltv;
-                if (currentCurrency === 'JPY') stepRev *= exRate;
-                data.push(stepRev);
+        // Sync Logic
+        function setupSync(config, isViews = false) {
+            // Slider changes input
+            config.slider.addEventListener('input', (e) => {
+                let val = parseFloat(e.target.value);
+                if (isViews) {
+                    config.input.value = formatDots(val);
+                } else {
+                    // keep decimal formatting consistent for non-view numbers
+                    config.input.value = config.input.step.includes('.') ? val.toFixed(2) : val;
+                }
+                calculate();
             });
 
-            if (chartInstance) {
-                chartInstance.data.labels = labels;
-                chartInstance.data.datasets[0].data = data;
-                chartInstance.data.datasets[0].label = `Projected Revenue (${currentCurrency})`;
-                chartInstance.update();
-            } else {
-                chartInstance = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: `Projected Revenue (${currentCurrency})`,
-                            data: data,
-                            borderColor: '#2563eb', // Matches --primary blue
-                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                            borderWidth: 3,
-                            fill: true,
-                            tension: 0.3,
-                            pointBackgroundColor: '#2563eb',
-                            pointRadius: 4
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    callback: function(value) {
-                                        return formatCurrency(value);
-                                    }
-                                }
-                            }
-                        },
-                        plugins: {
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return formatCurrency(context.raw);
-                                    }
-                                }
-                            }
-                        }
-                    }
+            // Input changes slider
+            config.input.addEventListener('input', (e) => {
+                let val = isViews ? parseFloat(e.target.value.replace(/\D/g, '')) : parseFloat(e.target.value);
+                if (isNaN(val)) val = 0;
+                
+                if (isViews) {
+                    // Only reformat dots on blur to avoid cursor jumping, but update math immediately
+                    config.slider.value = val;
+                } else {
+                    config.slider.value = val;
+                }
+                calculate();
+            });
+
+            if (isViews) {
+                config.input.addEventListener('blur', (e) => {
+                    let val = parseFloat(e.target.value.replace(/\D/g, ''));
+                    if (isNaN(val)) val = 0;
+                    e.target.value = formatDots(val);
                 });
             }
         }
 
-        // Initialize on load
+        // Initialize Sync
+        setupSync(elements.views, true);
+        setupSync(elements.conv);
+        setupSync(elements.ltv);
+        setupSync(elements.hours);
+        setupSync(elements.exchange);
+
+        // Currency Toggle
+        currencySelect.addEventListener('change', (e) => {
+            if (e.target.value === 'JPY') {
+                exchangeGroup.classList.remove('hidden');
+                ltvPrefix.textContent = '¥';
+            } else {
+                exchangeGroup.classList.add('hidden');
+                ltvPrefix.textContent = '$';
+            }
+            calculate();
+        });
+
+        // Core Math
+        function calculate() {
+            const views = parseFloat(elements.views.input.value.replace(/\D/g, '')) || 0;
+            const convRate = parseFloat(elements.conv.input.value) || 0;
+            const ltv = parseFloat(elements.ltv.input.value) || 0;
+            const hours = parseFloat(elements.hours.input.value) || 1;
+            const exchange = parseFloat(elements.exchange.input.value) || 155;
+
+            const downloads = Math.floor(views * (convRate / 100));
+            let totalRevenue = downloads * ltv;
+
+            if (currencySelect.value === 'JPY') {
+                totalRevenue = totalRevenue * exchange;
+            }
+
+            const perHour = totalRevenue / hours;
+
+            outputs.downloads.textContent = formatDots(downloads);
+            outputs.revenue.textContent = formatCurrency(totalRevenue);
+            outputs.perHour.textContent = formatCurrency(perHour);
+        }
+
+        // Initial Calculation
         calculate();
     </script>
 </body>
