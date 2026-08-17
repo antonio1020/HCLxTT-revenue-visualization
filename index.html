@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Revenue Calculator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for the graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Hide number input arrows for cleaner UI */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans">
+
+    <div class="max-w-6xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="bg-white rounded-xl shadow-sm p-6 flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Revenue & Hourly Yield Calculator</h1>
+                <p class="text-gray-500 text-sm mt-1">Estimate project returns based on views and conversions</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-gray-100 p-1 rounded-lg inline-flex">
+                <button id="btnUSD" class="px-4 py-2 rounded-md bg-white shadow-sm text-sm font-semibold text-gray-800 transition-colors">USD ($)</button>
+                <button id="btnJPY" class="px-4 py-2 rounded-md text-sm font-semibold text-gray-500 hover:text-gray-800 transition-colors">JPY (¥)</button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Controls Sidebar -->
+            <div class="bg-white rounded-xl shadow-sm p-6 space-y-5 lg:col-span-1">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Parameters</h2>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Number of Views</label>
+                    <input type="text" id="views" value="100.000" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                    <p class="text-xs text-gray-400 mt-1">Formatted with dot separators</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Conversion Rate (%)</label>
+                    <input type="number" id="convRate" value="0.2" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">LTV per Download (USD)</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-gray-500">$</span>
+                        <input type="number" id="ltv" value="0.75" step="0.01" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Hours Worked</label>
+                    <input type="number" id="hours" value="70" step="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                </div>
+
+                <div id="exchangeRateContainer" class="hidden pt-4 border-t border-gray-100">
+                    <label class="block text-sm font-medium text-gray-600 mb-1">USD to JPY Exchange Rate</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-gray-500">¥</span>
+                        <input type="number" id="exchangeRate" value="155" step="1" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards & Chart -->
+            <div class="lg:col-span-2 flex flex-col space-y-6">
+                
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-blue-500">
+                        <p class="text-sm font-medium text-gray-500">Est. Downloads</p>
+                        <h3 id="displayDownloads" class="text-2xl font-bold text-gray-800 mt-1">0</h3>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-emerald-500">
+                        <p class="text-sm font-medium text-gray-500">Total Revenue</p>
+                        <h3 id="displayRevenue" class="text-2xl font-bold text-emerald-600 mt-1">$0.00</h3>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-purple-500">
+                        <p class="text-sm font-medium text-gray-500">Revenue / Hour</p>
+                        <h3 id="displayPerHour" class="text-2xl font-bold text-purple-600 mt-1">$0.00</h3>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6 flex-grow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Revenue Scaling Projection</h2>
+                    <div class="relative h-64 w-full">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const inputs = {
+            views: document.getElementById('views'),
+            convRate: document.getElementById('convRate'),
+            ltv: document.getElementById('ltv'),
+            hours: document.getElementById('hours'),
+            exchangeRate: document.getElementById('exchangeRate')
+        };
+        
+        const displays = {
+            downloads: document.getElementById('displayDownloads'),
+            revenue: document.getElementById('displayRevenue'),
+            perHour: document.getElementById('displayPerHour')
+        };
+
+        const buttons = {
+            usd: document.getElementById('btnUSD'),
+            jpy: document.getElementById('btnJPY')
+        };
+        
+        const exchangeRateContainer = document.getElementById('exchangeRateContainer');
+
+        // State
+        let currentCurrency = 'USD';
+        let chartInstance = null;
+
+        // Custom Number Formatter (using dot as thousand separator like 1.000.000)
+        const formatWithDots = (num) => {
+            return new Intl.NumberFormat('de-DE').format(Math.round(num));
+        };
+
+        // Currency Formatter
+        const formatCurrency = (amount) => {
+            if (currentCurrency === 'JPY') {
+                return new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }).format(amount);
+            }
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        };
+
+        // Format the views input live as user types
+        inputs.views.addEventListener('input', function(e) {
+            // Remove everything except numbers
+            let rawValue = this.value.replace(/\D/g, '');
+            if (!rawValue) rawValue = '0';
+            
+            // Format back with dots
+            this.value = formatWithDots(parseInt(rawValue, 10));
+            calculate();
+        });
+
+        // Add event listeners to all other inputs
+        ['convRate', 'ltv', 'hours', 'exchangeRate'].forEach(id => {
+            inputs[id].addEventListener('input', calculate);
+        });
+
+        // Currency Toggles
+        buttons.usd.addEventListener('click', () => setCurrency('USD'));
+        buttons.jpy.addEventListener('click', () => setCurrency('JPY'));
+
+        function setCurrency(currency) {
+            currentCurrency = currency;
+            
+            if (currency === 'USD') {
+                buttons.usd.className = "px-4 py-2 rounded-md bg-white shadow-sm text-sm font-semibold text-gray-800 transition-colors";
+                buttons.jpy.className = "px-4 py-2 rounded-md text-sm font-semibold text-gray-500 hover:text-gray-800 transition-colors";
+                exchangeRateContainer.classList.add('hidden');
+            } else {
+                buttons.jpy.className = "px-4 py-2 rounded-md bg-white shadow-sm text-sm font-semibold text-gray-800 transition-colors";
+                buttons.usd.className = "px-4 py-2 rounded-md text-sm font-semibold text-gray-500 hover:text-gray-800 transition-colors";
+                exchangeRateContainer.classList.remove('hidden');
+            }
+            calculate();
+        }
+
+        function calculate() {
+            // Get values
+            const viewsRaw = parseInt(inputs.views.value.replace(/\D/g, ''), 10) || 0;
+            const convRate = parseFloat(inputs.convRate.value) || 0;
+            const ltv = parseFloat(inputs.ltv.value) || 0;
+            const hours = parseFloat(inputs.hours.value) || 1; // Prevent div by 0
+            const exRate = parseFloat(inputs.exchangeRate.value) || 155;
+
+            // Math
+            const downloads = Math.floor(viewsRaw * (convRate / 100));
+            let totalRevenue = downloads * ltv;
+            
+            if (currentCurrency === 'JPY') {
+                totalRevenue = totalRevenue * exRate;
+            }
+
+            const revenuePerHour = totalRevenue / hours;
+
+            // Update DOM KPIs
+            displays.downloads.innerText = formatWithDots(downloads);
+            displays.revenue.innerText = formatCurrency(totalRevenue);
+            displays.perHour.innerText = formatCurrency(revenuePerHour) + ' / hr';
+
+            // Update Chart
+            updateChart(viewsRaw, convRate, ltv, exRate);
+        }
+
+        function updateChart(baseViews, convRate, ltv, exRate) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            
+            // Create data points (25%, 50%, 100%, 150%, 200% of current views)
+            const viewMultipliers = [0.25, 0.5, 1, 1.5, 2];
+            const labels = [];
+            const data = [];
+
+            viewMultipliers.forEach(mult => {
+                const stepViews = Math.round(baseViews * mult);
+                labels.push(formatWithDots(stepViews) + ' views');
+                
+                let stepRev = Math.floor(stepViews * (convRate / 100)) * ltv;
+                if (currentCurrency === 'JPY') stepRev *= exRate;
+                data.push(stepRev);
+            });
+
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = data;
+                chartInstance.data.datasets[0].label = `Projected Revenue (${currentCurrency})`;
+                chartInstance.update();
+            } else {
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: `Projected Revenue (${currentCurrency})`,
+                            data: data,
+                            borderColor: '#10b981', // emerald-500
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#10b981',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return formatCurrency(value);
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return formatCurrency(context.raw);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize on load
+        calculate();
+    </script>
+</body>
+</html>
