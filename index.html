@@ -85,21 +85,70 @@
             .header-section { flex-direction: column; align-items: flex-start; gap: 16px; }
         }
 
+        /* Tooltips */
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #4b5563;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 6px;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip-icon:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background: #111827;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 400;
+            white-space: normal;
+            width: max-content;
+            max-width: 220px;
+            z-index: 10;
+            text-align: left;
+            line-height: 1.4;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tooltip-icon:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #111827;
+            margin-bottom: -11px;
+        }
+
         /* Left Column: Controls */
         .controls-card {
             background: var(--bg-card);
-            padding: 24px;
+            padding: 32px;
             border-radius: var(--border-radius);
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 32px; /* Increased for breathing room */
         }
 
         .control-group {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 16px; /* Increased for breathing room */
         }
 
         .control-header {
@@ -109,6 +158,8 @@
         }
 
         .control-header label {
+            display: flex;
+            align-items: center;
             font-size: 14px;
             font-weight: 500;
             color: var(--text-muted);
@@ -206,8 +257,13 @@
             color: white;
         }
 
-        .kpi-card.highlight .kpi-title {
+        .kpi-card.highlight .kpi-title,
+        .kpi-card.highlight .tooltip-icon {
             color: #9ca3af;
+        }
+        
+        .kpi-card.highlight .tooltip-icon {
+            background: #374151;
         }
 
         .kpi-card.highlight .kpi-value {
@@ -215,6 +271,8 @@
         }
 
         .kpi-title {
+            display: flex;
+            align-items: center;
             font-size: 14px;
             font-weight: 500;
             color: var(--text-muted);
@@ -251,15 +309,18 @@
                 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>Views</label>
-                        <input type="text" id="viewsInput" value="1.000.000">
+                        <label>Product Page Views</label>
+                        <input type="text" id="viewsInput" value="1,000,000">
                     </div>
                     <input type="range" id="viewsSlider" min="1000" max="10000000" step="1000" value="1000000">
                 </div>
 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>Conversion Rate (%)</label>
+                        <label>
+                            Conversion Rate (%)
+                            <span class="tooltip-icon" data-tooltip="Number of downloads divided by number of views. 0.2% is a realistic rate for our apps.">?</span>
+                        </label>
                         <input type="number" id="convInput" value="0.20" step="0.01">
                     </div>
                     <input type="range" id="convSlider" min="0.01" max="5.00" step="0.01" value="0.20">
@@ -267,7 +328,10 @@
 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>LTV per Download</label>
+                        <label>
+                            LTV per Download
+                            <span class="tooltip-icon" data-tooltip="Lifetime Value. The total gross revenue expected per download. $0.75 is a realistic hypothesis for our apps.">?</span>
+                        </label>
                         <div class="input-wrapper">
                             <span id="ltvPrefix">$</span>
                             <input type="number" id="ltvInput" class="has-prefix" value="0.75" step="0.01">
@@ -278,7 +342,10 @@
 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>Hours Worked</label>
+                        <label>
+                            Hours Worked
+                            <span class="tooltip-icon" data-tooltip="Includes the combined total hours for both of us. 70 hours corresponds to working 8h/wk for a month for the two of us.">?</span>
+                        </label>
                         <input type="number" id="hoursInput" value="70" step="1">
                     </div>
                     <input type="range" id="hoursSlider" min="1" max="500" step="1" value="70">
@@ -301,17 +368,20 @@
             <div class="kpi-container">
                 
                 <div class="kpi-card">
-                    <div class="kpi-title">Estimated Downloads</div>
+                    <div class="kpi-title">Projected Installs</div>
                     <div class="kpi-value" id="valDownloads">0</div>
                 </div>
 
                 <div class="kpi-card">
-                    <div class="kpi-title">Total Revenue</div>
+                    <div class="kpi-title">
+                        Total Revenue
+                        <span class="tooltip-icon" data-tooltip="Projected gross revenue for the full duration of the project.">?</span>
+                    </div>
                     <div class="kpi-value" id="valRevenue">$0</div>
                 </div>
 
                 <div class="kpi-card highlight">
-                    <div class="kpi-title">Revenue per Hour</div>
+                    <div class="kpi-title">Effective Hourly Yield</div>
                     <div class="kpi-value" id="valPerHour">$0</div>
                 </div>
 
@@ -340,8 +410,8 @@
             perHour: document.getElementById('valPerHour')
         };
 
-        // Formatters
-        const formatDots = (num) => new Intl.NumberFormat('de-DE').format(Math.round(num));
+        // Formatters (Updated to US Comma Formatting)
+        const formatCommas = (num) => new Intl.NumberFormat('en-US').format(Math.round(num));
         const formatCurrency = (amount) => {
             const isJPY = currencySelect.value === 'JPY';
             return new Intl.NumberFormat(isJPY ? 'ja-JP' : 'en-US', { 
@@ -357,9 +427,8 @@
             config.slider.addEventListener('input', (e) => {
                 let val = parseFloat(e.target.value);
                 if (isViews) {
-                    config.input.value = formatDots(val);
+                    config.input.value = formatCommas(val);
                 } else {
-                    // keep decimal formatting consistent for non-view numbers
                     config.input.value = config.input.step.includes('.') ? val.toFixed(2) : val;
                 }
                 calculate();
@@ -371,7 +440,6 @@
                 if (isNaN(val)) val = 0;
                 
                 if (isViews) {
-                    // Only reformat dots on blur to avoid cursor jumping, but update math immediately
                     config.slider.value = val;
                 } else {
                     config.slider.value = val;
@@ -383,7 +451,7 @@
                 config.input.addEventListener('blur', (e) => {
                     let val = parseFloat(e.target.value.replace(/\D/g, ''));
                     if (isNaN(val)) val = 0;
-                    e.target.value = formatDots(val);
+                    e.target.value = formatCommas(val);
                 });
             }
         }
@@ -424,7 +492,7 @@
 
             const perHour = totalRevenue / hours;
 
-            outputs.downloads.textContent = formatDots(downloads);
+            outputs.downloads.textContent = formatCommas(downloads);
             outputs.revenue.textContent = formatCurrency(totalRevenue);
             outputs.perHour.textContent = formatCurrency(perHour);
         }
