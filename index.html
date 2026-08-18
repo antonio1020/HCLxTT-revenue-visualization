@@ -300,6 +300,10 @@
             background: #374151;
         }
 
+        .kpi-card.highlight .kpi-value {
+            color: white; /* Fix: explicitly make highlighted value white */
+        }
+
         .kpi-title {
             display: flex;
             align-items: center;
@@ -326,7 +330,7 @@
     <div class="container">
         
         <header class="header-section">
-            <h1>Revenue & Hourly Yield Calculator</h1>
+            <h1>HCL x TT - Revenue & Hourly Rate Calculator</h1>
             <select id="currencySelect" class="currency-dropdown" aria-label="Select Currency">
                 <option value="USD">USD ($)</option>
                 <option value="JPY">JPY (¥)</option>
@@ -340,10 +344,10 @@
                 
                 <div class="control-group">
                     <div class="control-header">
-                        <label for="viewsInput">Product Page Views</label>
+                        <label for="viewsInput">Social Media Views</label>
                         <input type="text" id="viewsInput" inputmode="numeric" value="1,000,000">
                     </div>
-                    <input type="range" id="viewsSlider" aria-label="Adjust product page views" min="1000" max="10000000" step="1000" value="1000000">
+                    <input type="range" id="viewsSlider" aria-label="Adjust social media views" min="1000" max="10000000" step="1000" value="1000000">
                 </div>
 
                 <div class="control-group">
@@ -412,7 +416,7 @@
                 </div>
 
                 <div class="kpi-card highlight">
-                    <div class="kpi-title">Effective Hourly Yield</div>
+                    <div class="kpi-title">Effective Hourly Rate</div>
                     <div class="kpi-value" id="valPerHour">$0</div>
                 </div>
 
