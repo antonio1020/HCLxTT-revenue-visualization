@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f5f7">
     <title>Project Revenue Calculator</title>
     <style>
         :root {
@@ -53,7 +54,7 @@
         }
 
         select.currency-dropdown {
-            font-size: 14px;
+            font-size: 16px; /* 16px prevents iOS Safari auto-zoom */
             padding: 8px 32px 8px 12px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
@@ -66,11 +67,13 @@
             background-repeat: no-repeat;
             background-position: right 8px center;
             outline: none;
+            touch-action: manipulation;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        select.currency-dropdown:focus {
+        select.currency-dropdown:focus-visible {
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
         }
 
         /* Layout */
@@ -86,23 +89,39 @@
         }
 
         /* Tooltips */
+        .label-with-tooltip {
+            display: flex;
+            align-items: center;
+        }
+
         .tooltip-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             background: #e5e7eb;
             color: #4b5563;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
-            margin-left: 6px;
+            margin-left: 8px;
             cursor: help;
             position: relative;
+            outline: none;
+            touch-action: manipulation;
+            transition: background-color 0.2s, box-shadow 0.2s;
         }
 
-        .tooltip-icon:hover::after {
+        .tooltip-icon:focus-visible {
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4);
+            background: #d1d5db;
+        }
+
+        /* Show tooltip on hover, focus (for tap), and active */
+        .tooltip-icon:hover::after,
+        .tooltip-icon:focus::after,
+        .tooltip-icon:active::after {
             content: attr(data-tooltip);
             position: absolute;
             bottom: 100%;
@@ -112,18 +131,21 @@
             color: #fff;
             padding: 8px 12px;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 400;
             white-space: normal;
             width: max-content;
-            max-width: 220px;
+            max-width: 240px;
             z-index: 10;
             text-align: left;
             line-height: 1.4;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            pointer-events: none;
         }
 
-        .tooltip-icon:hover::before {
+        .tooltip-icon:hover::before,
+        .tooltip-icon:focus::before,
+        .tooltip-icon:active::before {
             content: '';
             position: absolute;
             bottom: 100%;
@@ -132,6 +154,7 @@
             border: 6px solid transparent;
             border-top-color: #111827;
             margin-bottom: -11px;
+            pointer-events: none;
         }
 
         /* Left Column: Controls */
@@ -142,13 +165,13 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
-            gap: 32px; /* Increased for breathing room */
+            gap: 32px;
         }
 
         .control-group {
             display: flex;
             flex-direction: column;
-            gap: 16px; /* Increased for breathing room */
+            gap: 16px;
         }
 
         .control-header {
@@ -158,11 +181,10 @@
         }
 
         .control-header label {
-            display: flex;
-            align-items: center;
             font-size: 14px;
             font-weight: 500;
             color: var(--text-muted);
+            cursor: pointer;
         }
 
         .input-wrapper {
@@ -176,13 +198,14 @@
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .control-header input[type="text"],
         .control-header input[type="number"] {
             width: 120px;
-            font-size: 14px;
+            font-size: 16px; /* >= 16px to prevent zoom on mobile */
+            font-variant-numeric: tabular-nums; /* Prevents jittering */
             padding: 8px 12px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
@@ -191,16 +214,22 @@
             font-weight: 500;
             text-align: right;
             outline: none;
-            transition: all 0.2s;
+            touch-action: manipulation;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
         }
 
         .control-header input.has-prefix {
             padding-left: 24px;
         }
 
+        .control-header input:focus-visible,
         .control-header input:focus {
             background: #fff;
             border-color: var(--primary);
+        }
+
+        .control-header input:focus-visible {
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
         }
 
         /* Hide number arrows */
@@ -216,13 +245,18 @@
             background: #e5e7eb;
             border-radius: 4px;
             outline: none;
+            touch-action: manipulation;
+        }
+        
+        input[type="range"]:focus-visible {
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4);
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: #fff;
             border: 2px solid var(--primary);
@@ -266,10 +300,6 @@
             background: #374151;
         }
 
-        .kpi-card.highlight .kpi-value {
-            color: white;
-        }
-
         .kpi-title {
             display: flex;
             align-items: center;
@@ -283,6 +313,7 @@
             font-weight: 600;
             color: var(--text-main);
             line-height: 1.1;
+            font-variant-numeric: tabular-nums; /* Tabular numbers for stable alignment */
         }
 
         .hidden {
@@ -295,8 +326,8 @@
     <div class="container">
         
         <header class="header-section">
-            <h1>HCL x TT - Revenue & Hourly Rate Calculator</h1>
-            <select id="currencySelect" class="currency-dropdown">
+            <h1>Revenue & Hourly Yield Calculator</h1>
+            <select id="currencySelect" class="currency-dropdown" aria-label="Select Currency">
                 <option value="USD">USD ($)</option>
                 <option value="JPY">JPY (¥)</option>
             </select>
@@ -309,63 +340,63 @@
                 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>Social Media Views</label>
-                        <input type="text" id="viewsInput" value="1,000,000">
+                        <label for="viewsInput">Product Page Views</label>
+                        <input type="text" id="viewsInput" inputmode="numeric" value="1,000,000">
                     </div>
-                    <input type="range" id="viewsSlider" min="1000" max="10000000" step="1000" value="1000000">
+                    <input type="range" id="viewsSlider" aria-label="Adjust product page views" min="1000" max="10000000" step="1000" value="1000000">
                 </div>
 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>
-                            Conversion Rate (%)
-                            <span class="tooltip-icon" data-tooltip="Number of downloads divided by number of views. 0.2% is a realistic rate for our apps.">?</span>
-                        </label>
-                        <input type="number" id="convInput" value="0.20" step="0.01">
+                        <div class="label-with-tooltip">
+                            <label for="convInput">Conversion Rate (%)</label>
+                            <span class="tooltip-icon" tabindex="0" role="button" aria-label="Tooltip" data-tooltip="Number of downloads divided by number of views. 0.2% is a realistic rate for our apps.">?</span>
+                        </div>
+                        <input type="number" id="convInput" inputmode="decimal" value="0.20" step="0.01">
                     </div>
-                    <input type="range" id="convSlider" min="0.01" max="5.00" step="0.01" value="0.20">
+                    <input type="range" id="convSlider" aria-label="Adjust conversion rate" min="0.01" max="5.00" step="0.01" value="0.20">
                 </div>
 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>
-                            LTV per Download
-                            <span class="tooltip-icon" data-tooltip="Lifetime Value. The total gross revenue expected per download. $0.75 is a realistic hypothesis for our apps.">?</span>
-                        </label>
+                        <div class="label-with-tooltip">
+                            <label for="ltvInput">LTV per Download</label>
+                            <span class="tooltip-icon" tabindex="0" role="button" aria-label="Tooltip" data-tooltip="Lifetime Value. The total gross revenue expected per download. $0.75 is a realistic hypothesis for our apps.">?</span>
+                        </div>
                         <div class="input-wrapper">
-                            <span id="ltvPrefix">$</span>
-                            <input type="number" id="ltvInput" class="has-prefix" value="0.75" step="0.01">
+                            <span id="ltvPrefix" aria-hidden="true">$</span>
+                            <input type="number" id="ltvInput" class="has-prefix" inputmode="decimal" value="0.75" step="0.01">
                         </div>
                     </div>
-                    <input type="range" id="ltvSlider" min="0.05" max="10.00" step="0.05" value="0.75">
+                    <input type="range" id="ltvSlider" aria-label="Adjust lifetime value per download" min="0.05" max="10.00" step="0.05" value="0.75">
                 </div>
 
                 <div class="control-group">
                     <div class="control-header">
-                        <label>
-                            Hours Worked
-                            <span class="tooltip-icon" data-tooltip="Includes the combined total hours for both of us. 70 hours corresponds to working 8h/wk for a month for the two of us.">?</span>
-                        </label>
-                        <input type="number" id="hoursInput" value="70" step="1">
+                        <div class="label-with-tooltip">
+                            <label for="hoursInput">Hours Worked</label>
+                            <span class="tooltip-icon" tabindex="0" role="button" aria-label="Tooltip" data-tooltip="Includes the combined total hours for both of us. 70 hours corresponds to working 8&nbsp;h/wk for a month for the two of us.">?</span>
+                        </div>
+                        <input type="number" id="hoursInput" inputmode="numeric" value="70" step="1">
                     </div>
-                    <input type="range" id="hoursSlider" min="1" max="500" step="1" value="70">
+                    <input type="range" id="hoursSlider" aria-label="Adjust total hours worked" min="1" max="500" step="1" value="70">
                 </div>
 
                 <div class="control-group hidden" id="exchangeGroup">
                     <div class="control-header">
-                        <label>USD to JPY Rate</label>
+                        <label for="exchangeInput">USD to JPY Rate</label>
                         <div class="input-wrapper">
-                            <span>¥</span>
-                            <input type="number" id="exchangeInput" class="has-prefix" value="155" step="1">
+                            <span aria-hidden="true">¥</span>
+                            <input type="number" id="exchangeInput" class="has-prefix" inputmode="numeric" value="155" step="1">
                         </div>
                     </div>
-                    <input type="range" id="exchangeSlider" min="100" max="200" step="1" value="155">
+                    <input type="range" id="exchangeSlider" aria-label="Adjust USD to JPY exchange rate" min="100" max="200" step="1" value="155">
                 </div>
 
             </div>
 
             <!-- Right Column: KPIs -->
-            <div class="kpi-container">
+            <div class="kpi-container" aria-live="polite">
                 
                 <div class="kpi-card">
                     <div class="kpi-title">Projected Installs</div>
@@ -375,13 +406,13 @@
                 <div class="kpi-card">
                     <div class="kpi-title">
                         Total Revenue
-                        <span class="tooltip-icon" data-tooltip="Projected gross revenue for the full duration of the project.">?</span>
+                        <span class="tooltip-icon" tabindex="0" role="button" aria-label="Tooltip" data-tooltip="Projected gross revenue for the full duration of the project.">?</span>
                     </div>
                     <div class="kpi-value" id="valRevenue">$0</div>
                 </div>
 
                 <div class="kpi-card highlight">
-                    <div class="kpi-title">Effective Hourly Rate</div>
+                    <div class="kpi-title">Effective Hourly Yield</div>
                     <div class="kpi-value" id="valPerHour">$0</div>
                 </div>
 
@@ -410,7 +441,7 @@
             perHour: document.getElementById('valPerHour')
         };
 
-        // Formatters (Updated to US Comma Formatting)
+        // Formatters (US Comma Formatting)
         const formatCommas = (num) => new Intl.NumberFormat('en-US').format(Math.round(num));
         const formatCurrency = (amount) => {
             const isJPY = currencySelect.value === 'JPY';
